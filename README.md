@@ -32,8 +32,6 @@ A tiny, dependency-free vanilla JavaScript script that adds a pixel-art cat to a
 
 Once it reaches the cursor, the cat settles into idle behavior—falling asleep, scratching itself, or scratching the nearest edge of the screen.
 
-> **Note:** This project is based on the original [oneko.js](https://github.com/adryd325/oneko.js) by **adryd**, which is inspired by the classic Neko desktop program. The original MIT copyright notice is kept in `LICENSE`.
-
 ---
 
 ## Key Features
@@ -66,12 +64,12 @@ Once it reaches the cursor, the cat settles into idle behavior—falling asleep,
 ```text
 Oneko/
 ├── assets/
+│   ├── oneko.gif        # 32x32 pixel-art cat sprite sheet
 │   └── oneko.png        # Project preview image
 ├── demo.html            # Minimal HTML page demonstrating oneko.js
 ├── LICENSE              # MIT License (including original copyright notice)
 ├── oneko-ie6.js         # Legacy Internet Explorer variant
 ├── oneko-webring.js     # Webring variant passing position via URL params
-├── oneko.gif            # 32x32 pixel-art cat sprite sheet
 ├── oneko.js             # Main dependency-free script (~7 KB)
 └── README.md            # Project documentation
 ```
@@ -109,13 +107,13 @@ Oneko/
 Add the script tag just before the closing `</body>` tag of your HTML page:
 
 ```html
-<script src="./oneko.js" data-cat="./oneko.gif"></script>
+<script src="./oneko.js" data-cat="./assets/oneko.gif"></script>
 ```
 
 To disable saving the cat's position in `localStorage`, add `data-persist-position="false"`:
 
 ```html
-<script src="./oneko.js" data-cat="./oneko.gif" data-persist-position="false"></script>
+<script src="./oneko.js" data-cat="./assets/oneko.gif" data-persist-position="false"></script>
 ```
 
 ---
@@ -137,14 +135,6 @@ To disable saving the cat's position in `localStorage`, add `data-persist-positi
 - **Safer `localStorage` Handling** — Wrap `localStorage.getItem` and `localStorage.setItem` calls in `try/catch` blocks to handle restricted storage or private browsing modes gracefully.
 - **`requestAnimationFrame` Smoothing** — Decouple movement interpolation from the `100 ms` sprite frame tick for smoother motion on high-refresh-rate displays.
 - **Viewport Resize Handling** — Clamp the cat's position inside `window.innerWidth` and `window.innerHeight` on `resize` events so it never stays off-screen when a window shrinks.
-
----
-
-## Acknowledgements
-
-- Original **oneko.js** created by **[adryd](https://github.com/adryd325/oneko.js)**.
-- Inspired by the classic **Neko** desktop program.
-- The original MIT copyright notice is preserved in `LICENSE`.
 
 ---
 

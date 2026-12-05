@@ -1,4 +1,4 @@
-// Oneko : https://github.com/adryd325/oneko.js
+// Oneko : https://github.com/rahulde2007/Oneko
 
 (function oneko() {
   const isReducedMotion =
@@ -87,7 +87,7 @@
   };
 
   function init() {
-    let nekoFile = "./oneko.gif"
+    let nekoFile = "./assets/oneko.gif"
     const curScript = document.currentScript
     if (curScript && curScript.dataset.cat) {
       nekoFile = curScript.dataset.cat
