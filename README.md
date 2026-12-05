@@ -6,9 +6,9 @@
 
 A tiny, dependency-free vanilla JavaScript script that adds a pixel-art cat to any website to follow your mouse cursor and idle when it catches up.
 
-![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
-![Vanilla JavaScript](https://img.shields.io/badge/Vanilla_JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
-![License: MIT](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)
+[![HTML5](https://img.shields.io/badge/HTML5-markup-orange?logo=html5&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/HTML)
+[![Vanilla JavaScript](https://img.shields.io/badge/JavaScript-vanilla-yellow?logo=javascript&logoColor=222)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
+[![MIT License](https://img.shields.io/badge/License-MIT-green.svg?logoColor=green)](LICENSE)
 
 </div>
 
@@ -146,7 +146,7 @@ To disable saving the cat's position in `localStorage`, add `data-persist-positi
 
 ### License
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE)
+[![MIT License](https://img.shields.io/badge/License-MIT-green.svg?logoColor=green)](LICENSE)
 
 Created with ❤️ by **RAHUL DE**
 
