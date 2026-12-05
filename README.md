@@ -6,7 +6,7 @@
 
 A tiny, dependency-free vanilla JavaScript script that adds a pixel-art cat to any website to follow your mouse cursor and idle when it catches up.
 
-[![HTML5](https://img.shields.io/badge/HTML5-markup-orange?logo=html5&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/HTML)
+[![HTML5](https://img.shields.io/badge/HTML5-orange?logo=html5&logoColor=orange)](https://developer.mozilla.org/en-US/docs/Web/HTML)
 [![Vanilla JavaScript](https://img.shields.io/badge/JavaScript-vanilla-yellow?logo=javascript&logoColor=222)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
 [![MIT License](https://img.shields.io/badge/License-MIT-green.svg?logoColor=green)](LICENSE)
 
