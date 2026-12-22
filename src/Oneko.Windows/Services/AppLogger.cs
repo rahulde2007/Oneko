@@ -3,13 +3,14 @@ using System.IO;
 
 namespace Oneko.Windows.Services;
 
-internal static class AppLogger
+public static class AppLogger
 {
     private static readonly object Sync = new();
-    private static readonly string LogPath = Path.Combine(
+    public static readonly string LogDirectory = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "Oneko",
-        "oneko.log");
+        "Logs");
+    public static readonly string LogFilePath = Path.Combine(LogDirectory, "oneko.log");
 
     public static void Info(string message) => Write("INFO", message);
 
@@ -28,13 +29,8 @@ internal static class AppLogger
         {
             try
             {
-                string? dir = Path.GetDirectoryName(LogPath);
-                if (!string.IsNullOrEmpty(dir))
-                {
-                    Directory.CreateDirectory(dir);
-                }
-
-                File.AppendAllText(LogPath, line + Environment.NewLine);
+                Directory.CreateDirectory(LogDirectory);
+                File.AppendAllText(LogFilePath, line + Environment.NewLine);
             }
             catch
             {

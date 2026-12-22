@@ -26,6 +26,8 @@
 
   <ItemGroup>
     <EmbeddedResource Include="..\..\assets\icon.png" LogicalName="Oneko.Windows.Resources.icon.png" />
+    <EmbeddedResource Include="..\Oneko.Web\assets\oneko.gif" LogicalName="Oneko.Windows.Resources.Sprites.oneko-classic.gif" />
+    <EmbeddedResource Include="Resources\Sprites\*.gif" LogicalName="Oneko.Windows.Resources.Sprites.%(Filename)%(Extension)" />
     <Content Include="..\..\assets\icon.png" Link="Resources\icon.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>

@@ -315,4 +315,34 @@ public class ServicesTests : IDisposable
         Assert.Equal(1.0, speedAfter);
         Assert.Equal(1.0, opacityAfter);
     }
+
+    [Fact]
+    public void SkinManager_LoadsAllBundledSkinsFromEmbeddedResources()
+    {
+        var skins = new SkinManager(bundledSpritesDir: null, customSpritesDir: _tempDir);
+        skins.Refresh();
+
+        var all = skins.GetAllSkins();
+        foreach (string expectedId in SkinManager.BundledSkinOrder)
+        {
+            var skin = all.FirstOrDefault(s => s.Id == expectedId);
+            Assert.NotNull(skin);
+            Assert.True(skin!.IsBundled);
+
+            var renderer = new Oneko.Windows.Engine.Rendering.SpriteSheetRenderer();
+            Assert.True(renderer.LoadSpriteSheet(skin.FilePath), $"Failed to load sprite sheet for {expectedId}");
+            Assert.NotNull(Oneko.Windows.Engine.Rendering.SpriteSheetRenderer.LoadIdlePreview(skin.FilePath));
+        }
+    }
+
+    [Fact]
+    public void AppLogger_UsesLocalAppDataLogsDirectory()
+    {
+        string expectedDir = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "Oneko",
+            "Logs");
+        Assert.Equal(expectedDir, Oneko.Windows.Services.AppLogger.LogDirectory);
+        Assert.StartsWith(expectedDir, Oneko.Windows.Services.AppLogger.LogFilePath);
+    }
 }

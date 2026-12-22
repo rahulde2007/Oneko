@@ -87,16 +87,37 @@ public partial class SettingsWindow : Window
 
     private void LoadHeaderIcon()
     {
-        string iconPath = Path.Combine(AppContext.BaseDirectory, "Resources", "icon.png");
-        if (!File.Exists(iconPath)) return;
+        try
+        {
+            var assembly = System.Reflection.Assembly.GetExecutingAssembly();
+            using Stream? resourceStream = assembly.GetManifestResourceStream("Oneko.Windows.Resources.icon.png");
+            if (resourceStream is not null)
+            {
+                var embeddedBmp = new BitmapImage();
+                embeddedBmp.BeginInit();
+                embeddedBmp.CacheOption = BitmapCacheOption.OnLoad;
+                embeddedBmp.StreamSource = resourceStream;
+                embeddedBmp.EndInit();
+                embeddedBmp.Freeze();
+                HeaderIcon.Source = embeddedBmp;
+                return;
+            }
 
-        var bmp = new BitmapImage();
-        bmp.BeginInit();
-        bmp.UriSource = new Uri(iconPath, UriKind.Absolute);
-        bmp.CacheOption = BitmapCacheOption.OnLoad;
-        bmp.EndInit();
-        bmp.Freeze();
-        HeaderIcon.Source = bmp;
+            string iconPath = Path.Combine(AppContext.BaseDirectory, "Resources", "icon.png");
+            if (!File.Exists(iconPath)) return;
+
+            var bmp = new BitmapImage();
+            bmp.BeginInit();
+            bmp.UriSource = new Uri(iconPath, UriKind.Absolute);
+            bmp.CacheOption = BitmapCacheOption.OnLoad;
+            bmp.EndInit();
+            bmp.Freeze();
+            HeaderIcon.Source = bmp;
+        }
+        catch (Exception ex)
+        {
+            AppLogger.Error("Failed to load SettingsWindow header icon", ex);
+        }
     }
 
     private void BindFromSettings()

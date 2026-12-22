@@ -1,6 +1,8 @@
 using System.Globalization;
 using System.IO;
+using System.Reflection;
 using System.Windows.Media.Imaging;
+using Oneko.Windows.Engine.Rendering;
 using Oneko.Windows.Engine.Simulation;
 using Oneko.Windows.Models;
 using Oneko.Windows.Services;
@@ -13,6 +15,7 @@ namespace Oneko.Windows.Skins;
 public sealed class SkinManager
 {
     public const int MaxSpriteSheetDimension = 4096;
+    private const string EmbeddedSpriteResourcePrefix = "Oneko.Windows.Resources.Sprites.";
 
     public static readonly IReadOnlyList<string> BundledSkinOrder = new[]
     {
@@ -21,12 +24,14 @@ public sealed class SkinManager
 
     private readonly string _bundledDir;
     private readonly string _customDir;
+    private readonly bool _useEmbeddedBundledFallback;
     private readonly Dictionary<string, SkinInfo> _skins = new(StringComparer.OrdinalIgnoreCase);
 
     public event Action? SkinsChanged;
 
     public SkinManager(string? bundledSpritesDir = null, string? customSpritesDir = null)
     {
+        _useEmbeddedBundledFallback = bundledSpritesDir is null;
         _bundledDir = bundledSpritesDir ?? Path.Combine(AppContext.BaseDirectory, "Resources", "Sprites");
         _customDir = customSpritesDir ?? Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
@@ -67,6 +72,10 @@ public sealed class SkinManager
         Directory.CreateDirectory(_customDir);
 
         LoadDirectory(_bundledDir, isBundled: true);
+        if (_useEmbeddedBundledFallback)
+        {
+            LoadEmbeddedBundledSkins();
+        }
         LoadDirectory(_customDir, isBundled: false);
 
         SkinsChanged?.Invoke();
@@ -177,7 +186,7 @@ public sealed class SkinManager
     public static bool ValidateSpriteSheet(string filePath, out string error)
     {
         error = string.Empty;
-        if (string.IsNullOrWhiteSpace(filePath) || !File.Exists(filePath))
+        if (string.IsNullOrWhiteSpace(filePath))
         {
             error = "Sprite file does not exist.";
             return false;
@@ -185,7 +194,13 @@ public sealed class SkinManager
 
         try
         {
-            using var stream = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+            using var stream = SpriteSheetRenderer.OpenSpriteStream(filePath);
+            if (stream is null)
+            {
+                error = "Sprite file does not exist.";
+                return false;
+            }
+
             var decoder = new GifBitmapDecoder(stream, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad);
             if (decoder.Frames.Count == 0)
             {
@@ -248,6 +263,41 @@ public sealed class SkinManager
                 FilePath = file,
                 IsBundled = isBundled,
                 IsCustom = !isBundled
+            };
+        }
+    }
+
+    private void LoadEmbeddedBundledSkins()
+    {
+        var assembly = Assembly.GetExecutingAssembly();
+        foreach (string resourceName in assembly.GetManifestResourceNames())
+        {
+            if (!resourceName.StartsWith(EmbeddedSpriteResourcePrefix, StringComparison.OrdinalIgnoreCase) ||
+                !resourceName.EndsWith(".gif", StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            string fileName = resourceName[EmbeddedSpriteResourcePrefix.Length..];
+            string id = NormalizeId(Path.GetFileNameWithoutExtension(fileName));
+            if (string.IsNullOrWhiteSpace(id) || _skins.ContainsKey(id))
+            {
+                continue;
+            }
+
+            string embeddedUri = $"{SpriteSheetRenderer.EmbeddedUriPrefix}{resourceName}";
+            if (!ValidateSpriteSheet(embeddedUri, out _))
+            {
+                continue;
+            }
+
+            _skins[id] = new SkinInfo
+            {
+                Id = id,
+                Name = FormatDisplayName(id),
+                FilePath = embeddedUri,
+                IsBundled = true,
+                IsCustom = false
             };
         }
     }

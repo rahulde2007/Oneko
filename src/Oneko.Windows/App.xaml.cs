@@ -36,107 +36,181 @@ public partial class App : System.Windows.Application
     private SettingsWindow? _settingsWindow;
     private MarketplaceWindow? _marketplaceWindow;
     private AboutWindow? _aboutWindow;
+    private bool _startupCompleted;
+    private bool _fatalErrorShown;
+
+    public App()
+    {
+        AppDomain.CurrentDomain.UnhandledException += OnDomainUnhandledException;
+        DispatcherUnhandledException += OnDispatcherUnhandledException;
+        TaskScheduler.UnobservedTaskException += OnUnobservedTaskException;
+    }
 
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
-        System.Windows.Forms.Application.EnableVisualStyles();
 
-        _singleInstanceMutex = new Mutex(true, @"Local\OnekoWindowsDesktopApp", out bool createdNew);
-        if (!createdNew)
+        try
+        {
+            AppLogger.Info($"Initializing Oneko (Process='{Environment.ProcessPath}', BaseDir='{AppContext.BaseDirectory}', WorkDir='{Environment.CurrentDirectory}', Runtime='{Environment.Version}')");
+            System.Windows.Forms.Application.EnableVisualStyles();
+
+            _singleInstanceMutex = new Mutex(true, @"Local\OnekoWindowsDesktopApp", out bool createdNew);
+            if (!createdNew)
+            {
+                AppLogger.Info("Another Oneko instance is already running; exiting.");
+                System.Windows.MessageBox.Show(
+                    "Oneko is already running in your system tray.",
+                    "Oneko",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+                Shutdown();
+                return;
+            }
+
+            _settingsService = new SettingsService();
+            var settings = _settingsService.Load();
+            AppLogger.Info($"Oneko starting from '{Environment.ProcessPath}' using settings '{_settingsService.SettingsFilePath}'");
+
+            // Sync startup flag with actual Windows registry state.
+            settings.StartWithWindows = StartupService.IsEnabled();
+
+            _skinManager = new SkinManager();
+            _skinManager.Refresh();
+            AppLogger.Info($"Loaded {_skinManager.GetAllSkins().Count} skin(s).");
+
+            _statsService = new CatStatsService();
+            _statsService.Load();
+
+            _achievementService = new AchievementService();
+            _achievementService.Load();
+
+            _marketplaceService = new MarketplaceService(_skinManager);
+            _updateService = new UpdateService();
+            _mouseTracker = new GlobalMouseTracker();
+
+            var initialBounds = OverlayWindow.GetTargetBounds(settings.DisplayMode);
+            var (cursorX, cursorY) = _mouseTracker.GetCursorPosition();
+            _cat = new NekoCat(
+                startX: Math.Clamp(cursorX, initialBounds.Left + 32, initialBounds.Right - 32),
+                startY: Math.Clamp(cursorY, initialBounds.Top + 32, initialBounds.Bottom - 32));
+            _cat.SetBounds(initialBounds.Left, initialBounds.Top, initialBounds.Width, initialBounds.Height);
+
+            _cat.Stepped += pts => _statsService.AddStep(pts);
+            _cat.Napped += () => _statsService.RecordNap();
+            _cat.Scratched += () => _statsService.RecordScratch();
+
+            _overlayWindow = new OverlayWindow();
+            _overlayWindow.DisplayBoundsChanged += RefreshBounds;
+
+            if (settings.IsVisible)
+            {
+                _overlayWindow.Show();
+            }
+            ApplySettingsToEngine(settings);
+
+            _trayService = new TrayIconService();
+            _trayService.UpdateState(settings);
+            _trayService.OpenSettingsRequested += OpenSettingsWindow;
+            _trayService.TogglePauseRequested += () => _settingsService.Update(s => s.IsPaused = !s.IsPaused);
+            _trayService.ToggleVisibilityRequested += () => _settingsService.Update(s => s.IsVisible = !s.IsVisible);
+            _trayService.ToggleStartupRequested += ToggleStartupFromTray;
+            _trayService.CheckUpdatesRequested += async () => await CheckForUpdatesFromTrayAsync();
+            _trayService.AboutRequested += OpenAboutWindow;
+            _trayService.ExitRequested += Shutdown;
+            Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() => _trayService.Show()));
+
+            _settingsService.SettingsChanged += updated =>
+            {
+                ApplySettingsToEngine(updated);
+                _trayService.UpdateState(updated);
+            };
+
+            _skinManager.SkinsChanged += () =>
+            {
+                _trayService.UpdateState(_settingsService.Current);
+            };
+
+            _achievementService.AchievementUnlocked += def =>
+            {
+                _trayService.ShowBalloon("Achievement Unlocked!", $"{def.Title} — {def.Description}");
+            };
+
+            _simulationLoop = new SimulationLoop(targetFps: 60);
+            _simulationLoop.Tick += OnSimulationTick;
+            _simulationLoop.Start();
+
+            _flushTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(30) };
+            _flushTimer.Tick += (_, _) =>
+            {
+                _statsService.Save();
+                _achievementService.Evaluate(_statsService, _settingsService.Current);
+            };
+            _flushTimer.Start();
+
+            _startupCompleted = true;
+
+            bool minimizedArg = e.Args.Any(a => string.Equals(a, "--minimized", StringComparison.OrdinalIgnoreCase));
+            if (!settings.LaunchMinimizedToTray && !minimizedArg)
+            {
+                OpenSettingsWindow();
+            }
+        }
+        catch (Exception ex)
+        {
+            HandleStartupFailure(ex);
+        }
+    }
+
+    private void OnDomainUnhandledException(object sender, UnhandledExceptionEventArgs e)
+    {
+        var ex = e.ExceptionObject as Exception;
+        AppLogger.Error($"Unhandled AppDomain exception (IsTerminating={e.IsTerminating})", ex);
+        if (!_startupCompleted || e.IsTerminating)
+        {
+            ShowFatalErrorDialog(ex?.Message ?? "An unexpected fatal error occurred.");
+        }
+    }
+
+    private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
+    {
+        AppLogger.Error("Unhandled Dispatcher exception", e.Exception);
+        if (!_startupCompleted)
+        {
+            e.Handled = true;
+            HandleStartupFailure(e.Exception);
+        }
+    }
+
+    private void OnUnobservedTaskException(object? sender, UnobservedTaskExceptionEventArgs e)
+    {
+        AppLogger.Error("Unobserved task exception", e.Exception);
+        e.SetObserved();
+    }
+
+    private void HandleStartupFailure(Exception ex)
+    {
+        AppLogger.Error("Oneko failed to start", ex);
+        ShowFatalErrorDialog(ex.Message);
+        Shutdown(1);
+    }
+
+    private void ShowFatalErrorDialog(string detail)
+    {
+        if (_fatalErrorShown) return;
+        _fatalErrorShown = true;
+
+        try
         {
             System.Windows.MessageBox.Show(
-                "Oneko is already running in your system tray.",
-                "Oneko",
+                $"Oneko failed to start.\n\n{detail}\n\nDetails were logged to:\n{AppLogger.LogFilePath}",
+                "Oneko Startup Error",
                 MessageBoxButton.OK,
-                MessageBoxImage.Information);
-            Shutdown();
-            return;
+                MessageBoxImage.Error);
         }
-
-        _settingsService = new SettingsService();
-        var settings = _settingsService.Load();
-        AppLogger.Info($"Oneko starting from '{Environment.ProcessPath}' using settings '{_settingsService.SettingsFilePath}'");
-
-        // Sync startup flag with actual Windows registry state.
-        settings.StartWithWindows = StartupService.IsEnabled();
-
-        _skinManager = new SkinManager();
-        _skinManager.Refresh();
-
-        _statsService = new CatStatsService();
-        _statsService.Load();
-
-        _achievementService = new AchievementService();
-        _achievementService.Load();
-
-        _marketplaceService = new MarketplaceService(_skinManager);
-        _updateService = new UpdateService();
-        _mouseTracker = new GlobalMouseTracker();
-
-        var initialBounds = OverlayWindow.GetTargetBounds(settings.DisplayMode);
-        var (cursorX, cursorY) = _mouseTracker.GetCursorPosition();
-        _cat = new NekoCat(
-            startX: Math.Clamp(cursorX, initialBounds.Left + 32, initialBounds.Right - 32),
-            startY: Math.Clamp(cursorY, initialBounds.Top + 32, initialBounds.Bottom - 32));
-        _cat.SetBounds(initialBounds.Left, initialBounds.Top, initialBounds.Width, initialBounds.Height);
-
-        _cat.Stepped += pts => _statsService.AddStep(pts);
-        _cat.Napped += () => _statsService.RecordNap();
-        _cat.Scratched += () => _statsService.RecordScratch();
-
-        _overlayWindow = new OverlayWindow();
-        _overlayWindow.DisplayBoundsChanged += RefreshBounds;
-
-        if (settings.IsVisible)
+        catch
         {
-            _overlayWindow.Show();
-        }
-        ApplySettingsToEngine(settings);
-
-        _trayService = new TrayIconService();
-        _trayService.UpdateState(settings);
-        _trayService.OpenSettingsRequested += OpenSettingsWindow;
-        _trayService.TogglePauseRequested += () => _settingsService.Update(s => s.IsPaused = !s.IsPaused);
-        _trayService.ToggleVisibilityRequested += () => _settingsService.Update(s => s.IsVisible = !s.IsVisible);
-        _trayService.ToggleStartupRequested += ToggleStartupFromTray;
-        _trayService.CheckUpdatesRequested += async () => await CheckForUpdatesFromTrayAsync();
-        _trayService.AboutRequested += OpenAboutWindow;
-        _trayService.ExitRequested += Shutdown;
-        Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() => _trayService.Show()));
-
-        _settingsService.SettingsChanged += updated =>
-        {
-            ApplySettingsToEngine(updated);
-            _trayService.UpdateState(updated);
-        };
-
-        _skinManager.SkinsChanged += () =>
-        {
-            _trayService.UpdateState(_settingsService.Current);
-        };
-
-        _achievementService.AchievementUnlocked += def =>
-        {
-            _trayService.ShowBalloon("Achievement Unlocked!", $"{def.Title} — {def.Description}");
-        };
-
-        _simulationLoop = new SimulationLoop(targetFps: 60);
-        _simulationLoop.Tick += OnSimulationTick;
-        _simulationLoop.Start();
-
-        _flushTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(30) };
-        _flushTimer.Tick += (_, _) =>
-        {
-            _statsService.Save();
-            _achievementService.Evaluate(_statsService, _settingsService.Current);
-        };
-        _flushTimer.Start();
-
-        bool minimizedArg = e.Args.Any(a => string.Equals(a, "--minimized", StringComparison.OrdinalIgnoreCase));
-        if (!settings.LaunchMinimizedToTray && !minimizedArg)
-        {
-            OpenSettingsWindow();
+            // Ignore UI errors during fatal crash reporting.
         }
     }
 
@@ -172,9 +246,17 @@ public partial class App : System.Windows.Application
         _cat.AnimationEnabled = settings.AnimationEnabled;
 
         var skin = _skinManager.GetSkin(settings.SelectedSkinId);
-        if (skin is not null && _overlayWindow.LoadSkin(skin.FilePath))
+        if (skin is null)
+        {
+            AppLogger.Error($"No skin available for '{settings.SelectedSkinId}'.");
+        }
+        else if (_overlayWindow.LoadSkin(skin.FilePath))
         {
             _statsService.RecordSkinUsed(skin.Id, skin.IsCustom);
+        }
+        else
+        {
+            AppLogger.Error($"Failed to load skin '{skin.Id}' from '{skin.FilePath}'.");
         }
 
         _overlayWindow.ApplySettings(settings);

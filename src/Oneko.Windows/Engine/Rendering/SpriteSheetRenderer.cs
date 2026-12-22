@@ -1,4 +1,5 @@
 using System.IO;
+using System.Reflection;
 using System.Windows;
 using System.Windows.Media.Imaging;
 using Oneko.Windows.Engine.Simulation;
@@ -10,15 +11,38 @@ namespace Oneko.Windows.Engine.Rendering;
 /// </summary>
 public sealed class SpriteSheetRenderer
 {
+    public const string EmbeddedUriPrefix = "embedded://";
+
     private BitmapSource? _sheet;
     private readonly Dictionary<(CatAnimation, int), CroppedBitmap> _frameCache = new();
     private string? _loadedPath;
 
     public bool HasLoadedSheet => _sheet is not null;
 
+    /// <summary>
+    /// Opens a readable stream from either a local file path or an embedded resource URI (<c>embedded://...</c>).
+    /// </summary>
+    public static Stream? OpenSpriteStream(string pathOrResource)
+    {
+        if (string.IsNullOrWhiteSpace(pathOrResource))
+        {
+            return null;
+        }
+
+        if (pathOrResource.StartsWith(EmbeddedUriPrefix, StringComparison.OrdinalIgnoreCase))
+        {
+            string resourceName = pathOrResource[EmbeddedUriPrefix.Length..];
+            return Assembly.GetExecutingAssembly().GetManifestResourceStream(resourceName);
+        }
+
+        return File.Exists(pathOrResource)
+            ? new FileStream(pathOrResource, FileMode.Open, FileAccess.Read, FileShare.ReadWrite)
+            : null;
+    }
+
     public bool LoadSpriteSheet(string filePath)
     {
-        if (string.IsNullOrWhiteSpace(filePath) || !File.Exists(filePath))
+        if (string.IsNullOrWhiteSpace(filePath))
         {
             return false;
         }
@@ -30,7 +54,12 @@ public sealed class SpriteSheetRenderer
 
         try
         {
-            using var stream = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+            using var stream = OpenSpriteStream(filePath);
+            if (stream is null)
+            {
+                return false;
+            }
+
             var decoder = new GifBitmapDecoder(stream, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad);
             if (decoder.Frames.Count == 0)
             {
