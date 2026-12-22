@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Oneko — Interactive Demo &amp; Website Playground</title>
+  <meta name="description" content="A tiny pixel-art cat that follows your cursor across Windows and any website.">
+  <link rel="icon" type="image/png" href="../assets/icon.png">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="top-nav rare-floating-nav">
+    <div class="rare-nav-container">
+      <div class="rare-nav-left">
+        <a class="rare-brand-pill" href="#top" aria-label="Oneko home">
+          <img id="headerLogo" src="../assets/icon.png" alt="Oneko logo" class="rare-brand-logo">
+          <span class="rare-brand-text">Oneko</span>
+        </a>
+      </div>
+
+      <div class="rare-nav-center">
+        <nav class="rare-menu-pill" id="primary-nav-links" aria-label="Primary navigation">
+          <a href="#playground" class="rare-menu-link">Playground</a>
+          <a href="#embed" class="rare-menu-link">Embed</a>
+          <a href="#docs" class="rare-menu-link">Docs</a>
+        </nav>
+      </div>
+
+      <div class="rare-nav-right">
+        <div class="rare-actions-group">
+          <button id="themeToggle" class="rare-theme-btn" type="button" aria-label="Toggle color theme">Light Mode</button>
+          <button
+            id="mobile-menu-toggle"
+            class="rare-mobile-btn"
+            type="button"
+            aria-label="Open menu"
+            aria-expanded="false"
+            aria-controls="rare-mobile-drawer"
+          >
+            <svg class="rare-icon-menu" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="4" x2="20" y1="12" y2="12"></line>
+              <line x1="4" x2="20" y1="6" y2="6"></line>
+              <line x1="4" x2="20" y1="18" y2="18"></line>
+            </svg>
+            <svg class="rare-icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 6 6 18"></path>
+              <path d="m6 6 12 12"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <nav id="rare-mobile-drawer" class="rare-mobile-drawer" aria-label="Mobile navigation" hidden>
+      <a href="#playground" class="rare-mobile-link">Playground</a>
+      <a href="#embed" class="rare-mobile-link">Embed</a>
+      <a href="#docs" class="rare-mobile-link">Docs</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container">
+        <img id="heroLogo" class="hero-logo" src="../assets/icon.png" alt="Oneko pixel cat icon">
+        <h1>Oneko</h1>
+        <p class="hero-subtitle">
+          A tiny pixel-art cat that chases your cursor across your Windows desktop or any website.
+        </p>
+        <p class="hero-tagline">Move your mouse or touch anywhere on this page — Oneko is already following you.</p>
+
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#playground">Open Playground</a>
+          <a class="btn" href="#embed">Get Embed Code</a>
+          <a class="btn" href="https://github.com/rahulde2007/Oneko" target="_blank" rel="noopener noreferrer">View on GitHub</a>
+        </div>
+
+        <div class="edition-grid">
+          <div class="card-frame">
+            <article class="card">
+              <span class="card-eyebrow">Desktop App</span>
+              <h3>Windows Desktop Edition</h3>
+              <p>
+                Native <strong>C# / .NET 8 WPF</strong> companion with Win32 global cursor tracking, click-through transparent overlay, multi-monitor PerMonitorV2 DPI support, system tray controls, and offline-safe skin marketplace.
+              </p>
+            </article>
+          </div>
+          <div class="card-frame">
+            <article class="card">
+              <span class="card-eyebrow">Browser Widget</span>
+              <h3>Embeddable Web Edition</h3>
+              <p>
+                Zero-dependency vanilla JavaScript (<code>oneko.js</code>) you can drop onto any webpage with a single <code>&lt;script&gt;</code> tag. Supports touch devices, custom skins, multiple cats, and <code>prefers-reduced-motion</code>.
+              </p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="playground" class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2>Interactive Playground</h2>
+          <p>Every control below calls the live <code>Oneko</code> JavaScript API directly on the cat following your cursor.</p>
+        </div>
+
+        <div class="playground-grid">
+          <div class="card-frame">
+            <div class="card">
+              <span class="card-eyebrow">Appearance</span>
+              <h3>Choose a Skin</h3>
+              <div id="skinGrid" class="skin-grid" role="group" aria-label="Oneko skins"></div>
+            </div>
+          </div>
+
+          <div class="card-frame">
+            <div class="card">
+              <span class="card-eyebrow">Pet Settings</span>
+              <h3>Behavior &amp; Controls</h3>
+
+              <div class="control-group">
+                <div class="control-label">
+                  <label for="speedSlider">Movement Speed</label>
+                  <span id="speedValue" class="control-value">10 px/tick</span>
+                </div>
+                <input id="speedSlider" type="range" min="4" max="24" step="1" value="10">
+              </div>
+
+              <div class="control-group">
+                <div class="control-label">
+                  <label for="sizeSlider">Cat Size</label>
+                  <span id="sizeValue" class="control-value">32 px</span>
+                </div>
+                <input id="sizeSlider" type="range" min="16" max="96" step="4" value="32">
+              </div>
+
+              <div class="button-row">
+                <button id="pauseBtn" class="btn btn-primary" type="button">Pause Cat</button>
+                <button id="followBtn" class="btn" type="button" aria-pressed="true">Follow Cursor: On</button>
+                <button id="resetPosBtn" class="btn" type="button">Reset Position</button>
+              </div>
+
+              <div class="button-row">
+                <button id="spawnCatBtn" class="btn" type="button">Spawn Extra Cat</button>
+                <button id="clearCatsBtn" class="btn" type="button">Clear Extra Cats</button>
+              </div>
+
+              <p id="playgroundStatus" class="status-line" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="embed" class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2>Embed Code Generator</h2>
+          <p>Configure your cat, preview it live, and copy the ready-to-paste HTML snippet.</p>
+        </div>
+
+        <div class="card-frame">
+          <div class="card">
+            <span class="card-eyebrow">Integration</span>
+            <h3>Generate Your Snippet</h3>
+
+            <div class="embed-controls">
+              <div class="field">
+                <label for="embedSkin">Skin</label>
+                <select id="embedSkin"></select>
+              </div>
+              <div class="field">
+                <label for="embedSpeed">Speed (px/tick)</label>
+                <input id="embedSpeed" type="number" min="1" max="40" value="10">
+              </div>
+              <div class="field">
+                <label for="embedSize">Size (px)</label>
+                <input id="embedSize" type="number" min="16" max="128" step="4" value="32">
+              </div>
+              <div class="field">
+                <label for="embedMode">Snippet Style</label>
+                <select id="embedMode">
+                  <option value="attrs">HTML data-* Attributes</option>
+                  <option value="api">JavaScript Oneko API</option>
+                </select>
+              </div>
+            </div>
+
+            <pre><code id="embedCodeOutput"></code></pre>
+
+            <div class="button-row">
+              <button id="copyEmbedBtn" class="btn btn-primary" type="button">Copy Embed Code</button>
+              <button id="previewEmbedBtn" class="btn" type="button">Preview on Live Cat</button>
+            </div>
+            <p id="embedStatus" class="status-line" aria-live="polite"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="docs" class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2>Documentation</h2>
+          <p>Quick reference for embedding Oneko on your website or running the Windows desktop app.</p>
+        </div>
+
+        <div class="docs-grid">
+          <div class="card-frame">
+            <article class="card">
+              <span class="card-eyebrow">Quick Start</span>
+              <h3>CDN &amp; Self-Hosting</h3>
+              <p>Add Oneko to any site with zero dependencies:</p>
+              <pre class="mt-sm"><code>&lt;script src="https://cdn.jsdelivr.net/gh/rahulde2007/Oneko@main/src/Oneko.Web/oneko.js"&gt;&lt;/script&gt;</code></pre>
+              <p class="mt-sm">
+                For self-hosting, copy <code>src/Oneko.Web/oneko.js</code> and <code>src/Oneko.Web/assets/</code> to your server and include <code>&lt;script src="./oneko.js"&gt;&lt;/script&gt;</code>.
+              </p>
+            </article>
+          </div>
+
+          <div class="card-frame">
+            <article class="card">
+              <span class="card-eyebrow">Reference</span>
+              <h3>JavaScript API</h3>
+              <p>Initialize manually with <code>data-manual="true"</code> and control instances programmatically:</p>
+              <pre class="mt-sm"><code>const cat = new Oneko({
+  skin: "tora",
+  speed: 12,
+  size: 40,
+  followCursor: true
+});
+cat.pause();
+cat.resume();
+cat.setSkin("vaporwave");
+cat.setSpeed(16);
+cat.destroy();</code></pre>
+            </article>
+          </div>
+
+          <div class="card-frame">
+            <article class="card">
+              <span class="card-eyebrow">Desktop</span>
+              <h3>Windows Desktop Setup</h3>
+              <p>Run or install natively on Windows 10/11 via PowerShell:</p>
+              <pre class="mt-sm"><code>.\scripts\setup.ps1
+.\scripts\run.ps1
+.\scripts\install.ps1</code></pre>
+              <p class="mt-sm">
+                Includes 6 bundled skins, custom GIF validation, system tray controls, and local marketplace support.
+              </p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>
+        Developed & Designed - <a href="https://codewith-rahul.vercel.app/" target="_blank" rel="noopener noreferrer">Rahul De</a>
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    (function loadOnekoEngine() {
+      const cdnUrl = "https://cdn.jsdelivr.net/gh/rahulde2007/Oneko@main/src/Oneko.Web/oneko.js";
+      const useLocal = location.pathname.indexOf("/demo-website") !== -1;
+      const script = document.createElement("script");
+      script.src = useLocal ? "../src/Oneko.Web/oneko.js" : cdnUrl;
+      script.dataset.manual = "true";
+      script.onerror = function () {
+        if (script.src !== cdnUrl) {
+          const fallback = document.createElement("script");
+          fallback.src = cdnUrl;
+          fallback.dataset.manual = "true";
+          fallback.onload = function () { window.dispatchEvent(new Event("oneko:ready")); };
+          document.body.appendChild(fallback);
+        }
+      };
+      script.onload = function () { window.dispatchEvent(new Event("oneko:ready")); };
+      document.body.appendChild(script);
+    })();
+  </script>
+  <script src="./navbar.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Oneko — Web Embed Demo</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0e0e1c;
+      color: #f4f4f8;
+      margin: 0;
+      padding: 40px 24px;
+      line-height: 1.6;
+    }
+    .card {
+      max-width: 680px;
+      margin: 0 auto;
+      background: #16162a;
+      border: 1px solid #262640;
+      border-radius: 12px;
+      padding: 24px;
+    }
+    h1 { margin-top: 0; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    button, select {
+      background: #23233a;
+      color: #f4f4f8;
+      border: 1px solid #343456;
+      border-radius: 6px;
+      padding: 8px 12px;
+      cursor: pointer;
+    }
+    button.primary {
+      background: #ff8c42;
+      color: #0e0e1c;
+      border-color: #ff8c42;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Oneko Web Demo</h1>
+    <p>Move your cursor or touch anywhere on this page. Click controls below to test the JavaScript API.</p>
+    <div class="controls">
+      <select id="skinSelect" aria-label="Choose Oneko skin">
+        <option value="default">Default</option>
+        <option value="tora">Tora</option>
+        <option value="vaporwave">Vaporwave</option>
+        <option value="maia">Maia</option>
+        <option value="dog">Dog</option>
+        <option value="tabby-goldtail">Tabby Goldtail</option>
+      </select>
+      <button id="pauseBtn" type="button">Pause</button>
+      <button id="resumeBtn" type="button">Resume</button>
+      <button id="spawnBtn" type="button" class="primary">Spawn Extra Cat</button>
+      <button id="destroyExtraBtn" type="button">Remove Extra Cats</button>
+    </div>
+  </div>
+
+  <!-- [html-validate-disable no-conditional-comment: intentional IE6 legacy fallback] -->
+  <!--[if IE]>
+    <script src="./oneko-ie6.js"></script>
+  <![endif]-->
+  <!--[if !IE]><!-->
+    <script src="./oneko.js" data-skin="default" data-size="32"></script>
+  <!--<![endif]-->
+  <!-- [html-validate-enable no-conditional-comment] -->
+
+  <script>
+    const extraCats = [];
+    const mainCat = window.__onekoAutoInstance;
+
+    document.getElementById("skinSelect").addEventListener("change", (e) => {
+      mainCat?.setSkin(e.target.value);
+    });
+    document.getElementById("pauseBtn").addEventListener("click", () => mainCat?.pause());
+    document.getElementById("resumeBtn").addEventListener("click", () => mainCat?.resume());
+    document.getElementById("spawnBtn").addEventListener("click", () => {
+      extraCats.push(new Oneko({
+        skin: "vaporwave",
+        speed: 14,
+        size: 40,
+        x: 120 + extraCats.length * 40,
+        y: 120
+      }));
+    });
+    document.getElementById("destroyExtraBtn").addEventListener("click", () => {
+      while (extraCats.length) {
+        extraCats.pop().destroy();
+      }
+    });
+  </script>
+</body>
+</html>

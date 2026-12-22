@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "sprites": [
+    {
+      "id": "classic",
+      "name": "Classic",
+      "author": "Oneko",
+      "bundled": true,
+      "url": "https://raw.githubusercontent.com/rahulde2007/Oneko/main/src/Oneko.Web/assets/sprites/oneko-classic.gif",
+      "description": "Original pixel-art Oneko cat"
+    },
+    {
+      "id": "dog",
+      "name": "Dog",
+      "author": "kyrie25",
+      "bundled": true,
+      "url": "https://raw.githubusercontent.com/rahulde2007/Oneko/main/src/Oneko.Web/assets/sprites/oneko-dog.gif",
+      "description": "Pixel-art puppy companion"
+    },
+    {
+      "id": "tora",
+      "name": "Tora",
+      "author": "kyrie25",
+      "bundled": true,
+      "url": "https://raw.githubusercontent.com/rahulde2007/Oneko/main/src/Oneko.Web/assets/sprites/oneko-tora.gif",
+      "description": "Striped tabby cat"
+    },
+    {
+      "id": "maia",
+      "name": "Maia",
+      "author": "kyrie25",
+      "bundled": true,
+      "url": "https://raw.githubusercontent.com/rahulde2007/Oneko/main/src/Oneko.Web/assets/sprites/oneko-maia.gif",
+      "description": "Calico cat"
+    },
+    {
+      "id": "vaporwave",
+      "name": "Vaporwave",
+      "author": "kyrie25",
+      "bundled": true,
+      "url": "https://raw.githubusercontent.com/rahulde2007/Oneko/main/src/Oneko.Web/assets/sprites/oneko-vaporwave.gif",
+      "description": "Neon pastel retro cat"
+    },
+    {
+      "id": "tabby-goldtail",
+      "name": "Tabby Goldtail",
+      "author": "Oneko",
+      "bundled": true,
+      "url": "https://raw.githubusercontent.com/rahulde2007/Oneko/main/src/Oneko.Web/assets/sprites/oneko-tabby-goldtail.gif",
+      "description": "Tabby cat with a golden tail"
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+# .NET build & publish artifacts
+bin/
+obj/
+dist/
+*.user

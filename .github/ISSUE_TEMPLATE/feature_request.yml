@@ -1,0 +1,22 @@
+name: Feature Request
+description: Suggest an improvement or new feature for Oneko
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: edition
+    attributes:
+      label: Target Edition
+      options:
+        - Windows Desktop (src/Oneko.Windows)
+        - Web Embed (src/Oneko.Web)
+        - Both
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: Feature description
+      description: Describe the feature and how it would be used.
+    validations:
+      required: true

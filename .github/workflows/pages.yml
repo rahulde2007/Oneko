@@ -1,0 +1,56 @@
+name: Deploy Demo Website to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "demo-website/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      artifact_id: ${{ steps.upload.outputs.artifact_id }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v6
+
+      - name: Upload Pages artifact
+        id: upload
+        uses: actions/upload-pages-artifact@v5
+        with:
+          name: github-pages
+          path: "demo-website"
+
+  deploy:
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Confirm uploaded artifact metadata
+        run: |
+          echo "Deploying artifact ID: ${{ needs.build.outputs.artifact_id }}"
+          sleep 5
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages

@@ -1,0 +1,174 @@
+<Window x:Class="Oneko.Windows.Views.AboutWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="About Oneko"
+        Width="380"
+        SizeToContent="Height"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Foreground="#FFFFFF"
+        FontFamily="Segoe UI"
+        TextOptions.TextFormattingMode="Display"
+        TextOptions.TextRenderingMode="ClearType"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        ResizeMode="NoResize"
+        KeyDown="OnWindowKeyDown">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="../Resources/Theme.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <!-- Outer Obsidian Shell matching SettingsWindow & MarketplaceWindow -->
+    <Border CornerRadius="26"
+            Background="{StaticResource CcBgBase}"
+            BorderBrush="{StaticResource CcBorderFrame}"
+            BorderThickness="1">
+        <Grid Margin="18,14,18,18">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- Compact Floating Pill Header -->
+            <Grid Grid.Row="0"
+                  Margin="0,0,0,12"
+                  Background="Transparent"
+                  MouseLeftButtonDown="OnHeaderDrag">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0"
+                        Height="36"
+                        CornerRadius="18"
+                        Background="{StaticResource CcNavCapsule}"
+                        BorderBrush="{StaticResource CcBorderFrame}"
+                        BorderThickness="1"
+                        Padding="14,0">
+                    <TextBlock Text="About Oneko"
+                               FontSize="12.5"
+                               FontWeight="SemiBold"
+                               Foreground="{StaticResource CcTextPrimary}"
+                               VerticalAlignment="Center" />
+                </Border>
+
+                <Border Grid.Column="2"
+                        Height="36"
+                        CornerRadius="18"
+                        Background="{StaticResource CcNavCapsule}"
+                        BorderBrush="{StaticResource CcBorderFrame}"
+                        BorderThickness="1"
+                        Padding="3,0">
+                    <Button Content="✕"
+                            Click="OnCloseClick"
+                            ToolTip="Close"
+                            Style="{StaticResource CcChromeButton}"
+                            Width="28"
+                            Height="28" />
+                </Border>
+            </Grid>
+
+            <!-- ClimateCraft Double-Bezel Card -->
+            <Border Grid.Row="1"
+                    CornerRadius="24"
+                    Background="{StaticResource CcBgBezel}"
+                    BorderBrush="{StaticResource CcBorderFrame}"
+                    BorderThickness="1"
+                    Padding="5">
+                <Border CornerRadius="19"
+                        Background="{StaticResource CcBgSurface}"
+                        BorderBrush="{StaticResource CcBorderInner}"
+                        BorderThickness="1"
+                        Padding="24,24,24,22">
+                    <StackPanel HorizontalAlignment="Center">
+                        <!-- Official Oneko Logo -->
+                        <Border Width="88"
+                                Height="88"
+                                CornerRadius="22"
+                                Background="{StaticResource CcBgElevated}"
+                                BorderBrush="{StaticResource CcBorderFrame}"
+                                BorderThickness="1"
+                                HorizontalAlignment="Center"
+                                Margin="0,0,0,16">
+                            <Image x:Name="LogoImage"
+                                   Width="68"
+                                   Height="68"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"
+                                   Stretch="Uniform"
+                                   RenderOptions.BitmapScalingMode="HighQuality" />
+                        </Border>
+
+                        <!-- Application Name -->
+                        <TextBlock Text="Oneko"
+                                   FontSize="24"
+                                   FontWeight="Bold"
+                                   Foreground="{StaticResource CcTextPrimary}"
+                                   HorizontalAlignment="Center" />
+
+                        <!-- Description -->
+                        <TextBlock Text="A Desktop Companion"
+                                   FontSize="13"
+                                   FontWeight="Medium"
+                                   Foreground="{StaticResource CcTextSecondary}"
+                                   HorizontalAlignment="Center"
+                                   Margin="0,3,0,12" />
+
+                        <!-- Dynamic Version Pill Badge -->
+                        <Border Background="#142419"
+                                BorderBrush="#2E6B42"
+                                BorderThickness="1"
+                                CornerRadius="12"
+                                Padding="12,4"
+                                HorizontalAlignment="Center"
+                                Margin="0,0,0,18">
+                            <TextBlock x:Name="VersionText"
+                                       FontSize="11.5"
+                                       FontWeight="SemiBold"
+                                       Foreground="{StaticResource CcEmerald}"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center" />
+                        </Border>
+
+                        <!-- Subtle Divider -->
+                        <Border Height="1"
+                                Width="220"
+                                Background="{StaticResource CcBorderInner}"
+                                HorizontalAlignment="Center"
+                                Margin="0,0,0,14" />
+
+                        <!-- Creator Credit -->
+                        <TextBlock FontSize="12.5"
+                                   FontWeight="Medium"
+                                   Foreground="{StaticResource CcTextSecondary}"
+                                   HorizontalAlignment="Center"
+                                   TextAlignment="Center"
+                                   Margin="0,0,0,18">
+                            <Run Text="Created with " />
+                            <Run Text="❤" Foreground="#FF453A" />
+                            <Run Text=" by Rahul De" Foreground="{StaticResource CcTextPrimary}" FontWeight="SemiBold" />
+                        </TextBlock>
+
+                        <!-- Close Button -->
+                        <Button Content="Close"
+                                Click="OnCloseClick"
+                                Style="{StaticResource CcButton}"
+                                Width="116"
+                                Height="34"
+                                IsDefault="True"
+                                IsCancel="True"
+                                HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Border>
+            </Border>
+        </Grid>
+    </Border>
+</Window>
