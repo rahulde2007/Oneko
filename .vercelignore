@@ -1,0 +1,12 @@
+# Exclude non-web source, tests, scripts, build outputs, and reference files from Vercel deployments
+.git
+.github
+dist
+marketplace
+reference
+scripts
+tests
+src/Oneko.Windows
+*.md
+LICENSE
+.gitignore

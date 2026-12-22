@@ -12,9 +12,10 @@
   ];
 
   const isLocalDemoSite = location.pathname.indexOf("/demo-website") !== -1;
+  const isRootHost = location.pathname === "/" || location.pathname === "/index.html";
   const webBase = isLocalDemoSite
     ? "../src/Oneko.Web/"
-    : "https://cdn.jsdelivr.net/gh/rahulde2007/Oneko@main/src/Oneko.Web/";
+    : (isRootHost ? "./src/Oneko.Web/" : "https://cdn.jsdelivr.net/gh/rahulde2007/Oneko@main/src/Oneko.Web/");
 
   // Theme initialization
   const themeToggle = document.getElementById("themeToggle");
@@ -42,8 +43,8 @@
     themeToggle.textContent = theme === "light" ? "Dark Mode" : "Light Mode";
   }
 
-  // Logo & favicon fallback for standalone /demo-website hosting
-  if (!isLocalDemoSite) {
+  // Logo & favicon fallback for standalone hosting
+  if (!isLocalDemoSite && !isRootHost) {
     const cdnIcon = "https://cdn.jsdelivr.net/gh/rahulde2007/Oneko@main/assets/icon.png";
     document.getElementById("headerLogo").src = cdnIcon;
     document.getElementById("heroLogo").src = cdnIcon;

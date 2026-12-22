@@ -267,8 +267,9 @@ cat.destroy();</code></pre>
     (function loadOnekoEngine() {
       const cdnUrl = "https://cdn.jsdelivr.net/gh/rahulde2007/Oneko@main/src/Oneko.Web/oneko.js";
       const useLocal = location.pathname.indexOf("/demo-website") !== -1;
+      const isRootHost = location.pathname === "/" || location.pathname === "/index.html";
       const script = document.createElement("script");
-      script.src = useLocal ? "../src/Oneko.Web/oneko.js" : cdnUrl;
+      script.src = useLocal ? "../src/Oneko.Web/oneko.js" : (isRootHost ? "./src/Oneko.Web/oneko.js" : cdnUrl);
       script.dataset.manual = "true";
       script.onerror = function () {
         if (script.src !== cdnUrl) {
