@@ -37,11 +37,11 @@
 
 1. **Step 1 — Download Oneko**
 
-   Open the [GitHub `v1.0.0` Pre-release](https://github.com/rahulde2007/Oneko/releases/tag/v1.0.0) and download **`Oneko.exe`** from the **Assets** section.
+   Open the [GitHub `v1.0.0` Pre-release](https://github.com/rahulde2007/Oneko/releases/tag/v1.0.0) and download **`Oneko-v1.0.0.exe`** from the **Assets** section.
 
 2. **Step 2 — Run Oneko**
 
-   Double-click the downloaded `Oneko.exe`. It is a self-contained Windows x64 executable (no separate .NET runtime required) that starts as a desktop companion and appears in your Windows system tray.
+   Double-click the downloaded `Oneko-v1.0.0.exe`. It is a self-contained Windows x64 executable (no separate .NET runtime required) that starts as a desktop companion and appears in your Windows system tray.
 
 3. **Step 3 — Configure Oneko**
 
@@ -50,18 +50,6 @@
 4. **Step 4 — Start with Windows (Optional)**
 
    Right-click the Oneko tray icon and click **Start with Windows** to launch Oneko automatically when you sign in.
-
-### Optional: Run from Source
-
-Requires **Windows 10 or Windows 11 (x64)** and the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) (`winget install Microsoft.DotNet.SDK.8`):
-
-```powershell
-git clone https://github.com/rahulde2007/Oneko.git
-cd Oneko
-dotnet restore
-dotnet build src/Oneko.Windows/Oneko.Windows.csproj -c Release
-.\scripts\run.ps1 -ShowSettings
-```
 
 ### Web Edition
 
